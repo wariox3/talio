@@ -25,6 +25,7 @@
             {{ ui.campo(editando ? 'Consecutivo actual (siguiente a usar)' : 'Consecutivo actual (en blanco toma el rango desde)', form.consecutivoActual) }}
             {{ ui.campo('Vigente desde', form.vigenteDesde) }}
             {{ ui.campo('Vigente hasta', form.vigenteHasta) }}
+            {{ ui.campo('Ambiente DIAN', form.ambiente) }}
             {{ ui.campo(editando ? 'Clave técnica (en blanco no cambia)' : 'Clave técnica (para calcular el CUFE)', form.claveTecnica) }}
             <div class="check">
                 {{ form_widget(form.activa) }}

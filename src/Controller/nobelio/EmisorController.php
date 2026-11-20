@@ -615,6 +615,7 @@ class EmisorController extends AbstractController
             'consecutivoActual' => $resolucion['consecutivo_actual'] ?? null,
             'vigenteDesde' => $resolucion['vigente_desde'] ?? null,
             'vigenteHasta' => $resolucion['vigente_hasta'] ?? null,
+            'ambiente' => isset($resolucion['ambiente']) ? (string) $resolucion['ambiente'] : null,
             // Una resolucion nueva nace activa, igual que en Nobelio.
             'activa' => $editando ? (bool) ($resolucion['activa'] ?? false) : true,
         ]);
@@ -634,6 +635,12 @@ class EmisorController extends AbstractController
             ->add('vigenteDesde', DateType::class, ['widget' => 'single_text', 'input' => 'string'])
             ->add('vigenteHasta', DateType::class, ['widget' => 'single_text', 'input' => 'string'])
             ->add('claveTecnica', TextType::class, ['required' => false, 'attr' => ['maxlength' => 255, 'autocomplete' => 'off']])
+            // Nobelio lo exige en el alta: no se deduce del numero, lo indica
+            // quien crea la resolucion. Se puede corregir al editar.
+            ->add('ambiente', ChoiceType::class, [
+                'choices' => ['1 - Producción' => '1', '2 - Habilitación' => '2'],
+                'placeholder' => $editando ? false : 'Seleccione...',
+            ])
             ->add('activa', CheckboxType::class, ['required' => false])
             ->add('btnGuardar', SubmitType::class, ['label' => 'Guardar'])
             ->getForm();
@@ -655,6 +662,7 @@ class EmisorController extends AbstractController
             'vigente_desde' => $form->get('vigenteDesde')->getData(),
             'vigente_hasta' => $form->get('vigenteHasta')->getData(),
             'activa' => (bool) $form->get('activa')->getData(),
+            'ambiente' => (int) $form->get('ambiente')->getData(),
         ];
         $consecutivo = $form->get('consecutivoActual')->getData();
         if ($consecutivo !== null) {
