@@ -8,8 +8,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 /**
  * Cliente de la API de Tántalo (decodificacion de documentos).
  *
- * Tántalo no pide autenticacion. Igual que en Wolframio, ya no se le manda el
- * token de Itrio que antes salia de la sesion.
+ * Tántalo no pide autenticacion.
  */
 class Tantalo extends ClienteApi
 {

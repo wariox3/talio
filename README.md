@@ -7,10 +7,8 @@ de Lantano.
 
 | Menú | Qué hace | Habla con |
 |---|---|---|
-| Servicios → Wolframio | Monitor, cuentas (suscriptor/empleador en Kiai, sets de pruebas) y documentos pendientes de enviar, con error o esperando respuesta | API de Wolframio, API de Kiai |
-| Servicios → Tántalo | Monitor de la cola de decodificación | API de Tántalo |
-| Servicios → Itrio | Movimientos y su facturación, consumos (Excel), contenedores y usuarios | API de Itrio |
 | Servicios → Nobelio | Monitor (rechazados, emitidos por hora en 24 h, últimos 10), cuentas (con sus webhooks), emisores (software, resoluciones, webhooks, pruebas), documentos y nóminas electrónicas | API de Nobelio |
+| Servicios → Tántalo | Monitor de la cola de decodificación | API de Tántalo |
 | Servicios externos → Kiai | Consumos por aliado y mes (Excel) | API de Kiai |
 | Auditoría → WebServer | Monitor acceso: accesos de los servidores web por hora, IP, API key, host y ruta. Monitor error: errores de los error.log por hora, nivel, módulo, sitio, IP y mensaje más repetido | PostgreSQL de Lantano |
 
@@ -184,14 +182,14 @@ Fuera del servidor:
   lo mismo para cada proyecto que se agregue.
 - **Base de Lantano:** permitir la IP nueva en el firewall y en el
   `pg_hba.conf` del PostgreSQL, o Auditoría → WebServer no conecta.
-- **APIs:** si Wolframio, Tántalo, Itrio, Nobelio o Kiai filtran por IP,
+- **APIs:** si Tántalo, Nobelio o Kiai filtran por IP,
   agregar la nueva.
 
 ### 7. Comprobar
 
 1. `https://talio.semantica.com.co` muestra el login en español.
-2. Entrar y abrir: monitor de Wolframio y de Tántalo, Auditoría → WebServer,
-   una lista de Itrio, Nobelio y un Excel de Kiai.
+2. Entrar y abrir: monitor de Tántalo, Auditoría → WebServer,
+   Nobelio y un Excel de Kiai.
 3. Errores: `var/log/prod.log` y `/var/log/apache2/talio_error.log`.
 
 ### En cada despliegue
@@ -219,7 +217,7 @@ src/
   Controller/<servicio>/   Un directorio por entrada del menú; rutas /<servicio>/...
   Utilidades/
     ClienteApi.php         Base de los clientes HTTP (ver abajo)
-    Wolframio.php  Tantalo.php  Itrio.php  Nobelio.php  Softgic.php (Kiai)
+    Tantalo.php  Nobelio.php  Softgic.php (Kiai)
     BdWebServer.php        Consultas a las tablas acceso y error de Lantano (PDO pgsql)
     Excel.php              Genera un XLSX y lo devuelve como descarga
 templates/<servicio>/      Vistas; base.html.twig (con menú) y base_sin_menu.html.twig (ventanas emergentes)
@@ -247,8 +245,7 @@ y Kiai tienen su propio formato) o, si no trae, del código HTTP.
 
 | Cliente | Autenticación |
 |---|---|
-| Wolframio, Tántalo | Ninguna. (Antes se les mandaba por error el token de Itrio.) |
-| Itrio | JWT. Se pide con `ITRIO_USUARIO`/`ITRIO_CLAVE` la primera vez y se guarda en la sesión (`itrio_token`). Va en **todas** las peticiones; si Itrio responde 401 se renueva y se reintenta una vez. |
+| Tántalo | Ninguna. |
 | Nobelio | `Authorization: Api-Key` con `NOBELIO_TOKEN`. |
 | Kiai (`Softgic`) | Básica con `KIAI_TOKEN` (`usuario:clave`). Un cuerpo con `ExceptionType` es error aunque el status sea 200. |
 
@@ -270,8 +267,7 @@ llama a una API informa el resultado: si falla, sale el mensaje del servicio.
 - Las acciones que modifican algo son POST con token CSRF: las de Nobelio
   con `isCsrfTokenValid()`, las demás con el token del formulario de Symfony.
   Nada se ejecuta por una URL con parámetros GET.
-- Los ids que se concatenan a la URL de una API se validan (UUID en Nobelio,
-  enteros en Itrio) para que no se pueda construir otra ruta.
+- Los ids que se concatenan a la URL de una API se validan (UUID en Nobelio) para que no se pueda construir otra ruta.
 
 ## Variables de entorno
 
@@ -290,10 +286,6 @@ error claro que nombra la variable.
 | `APP_SECRET` | `config/packages/framework.yaml` | Cadena aleatoria de Symfony. |
 | `LOGIN_USERNAME` | `config/packages/security.yaml` | Usuario del provider in-memory. |
 | `LOGIN_PASSWORD` | `config/packages/security.yaml` | Clave del provider. El hasher es `plaintext`. |
-| `BASE_ITRIO` | `Utilidades/Itrio.php` | URL base de la API de Itrio. |
-| `ITRIO_USUARIO` | `Utilidades/Itrio.php` | Usuario del login de Itrio (proyecto RUTEOAPP). |
-| `ITRIO_CLAVE` | `Utilidades/Itrio.php` | Clave del login de Itrio. |
-| `BASE_WOLFRAMIO` | `Utilidades/Wolframio.php` | URL base de la API de Wolframio. |
 | `BASE_TANTALO` | `Utilidades/Tantalo.php` | URL base de la API de Tántalo. |
 | `BASE_NOBELIO` | `Utilidades/Nobelio.php` | URL base de la API de Nobelio. |
 | `NOBELIO_TOKEN` | `Utilidades/Nobelio.php` | API Key de Nobelio, `<prefijo>.<secreto>`. |

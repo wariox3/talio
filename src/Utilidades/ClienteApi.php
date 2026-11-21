@@ -7,8 +7,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
- * Base de los clientes de las APIs externas (Wolframio, Tántalo, Itrio,
- * Nobelio, Kiai).
+ * Base de los clientes de las APIs externas (Tántalo, Nobelio, Kiai).
  *
  * Todas las peticiones devuelven el mismo arreglo y nunca lanzan excepción:
  *
@@ -21,7 +20,7 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  *
  * Cada peticion tiene tiempo limite: sin el, un servicio caido dejaba la
  * pagina colgada el default_socket_timeout de PHP (60 s) por cada llamada, y
- * el monitor de Wolframio hace cinco seguidas.
+ * un monitor puede hacer varias seguidas.
  */
 abstract class ClienteApi
 {

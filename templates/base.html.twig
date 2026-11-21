@@ -32,34 +32,6 @@
         <div class="nav-sec">
             <div class="nav-head">Servicios</div>
 
-            <details class="nav-group" {{ ruta starts with 'wolframio_' ? 'open' }}>
-                <summary>Wolframio</summary>
-                <div class="nav-sub">
-                    <a class="{{ ruta == 'wolframio_monitor' ? 'on' }}" href="{{ path('wolframio_monitor') }}">Monitor</a>
-                    <a class="{{ ruta == 'wolframio_cuenta_lista' ? 'on' }}" href="{{ path('wolframio_cuenta_lista') }}">Cuenta</a>
-                    <a class="{{ ruta == 'wolframio_documento_enviar' ? 'on' }}" href="{{ path('wolframio_documento_enviar') }}">Documento enviar</a>
-                    <a class="{{ ruta == 'wolframio_documento_error' ? 'on' }}" href="{{ path('wolframio_documento_error') }}">Documento error</a>
-                    <a class="{{ ruta == 'wolframio_documento_respuesta' ? 'on' }}" href="{{ path('wolframio_documento_respuesta') }}">Documento respuesta</a>
-                </div>
-            </details>
-
-            <details class="nav-group" {{ ruta starts with 'tantalo_' ? 'open' }}>
-                <summary>Tántalo</summary>
-                <div class="nav-sub">
-                    <a class="{{ ruta == 'tantalo_monitor' ? 'on' }}" href="{{ path('tantalo_monitor') }}">Monitor</a>
-                </div>
-            </details>
-
-            <details class="nav-group" {{ ruta starts with 'itrio_' ? 'open' }}>
-                <summary>Itrio</summary>
-                <div class="nav-sub">
-                    <a class="{{ ruta == 'itrio_movimiento_lista' ? 'on' }}" href="{{ path('itrio_movimiento_lista') }}">Movimiento</a>
-                    <a class="{{ ruta == 'itrio_consumo_lista' ? 'on' }}" href="{{ path('itrio_consumo_lista') }}">Consumo</a>
-                    <a class="{{ ruta == 'itrio_contenedor_lista' ? 'on' }}" href="{{ path('itrio_contenedor_lista') }}">Contenedor</a>
-                    <a class="{{ ruta == 'itrio_usuario_lista' ? 'on' }}" href="{{ path('itrio_usuario_lista') }}">Usuarios</a>
-                </div>
-            </details>
-
             <details class="nav-group" {{ ruta starts with 'nobelio_' ? 'open' }}>
                 <summary>Nobelio</summary>
                 <div class="nav-sub">
@@ -71,6 +43,13 @@
                     <a class="{{ ruta == 'nobelio_nomina_lista' ? 'on' }}" href="{{ path('nobelio_nomina_lista') }}">Nómina</a>
                     <a class="{{ ruta == 'nobelio_correo_lista' ? 'on' }}" href="{{ path('nobelio_correo_lista') }}">Correo</a>
                     <a class="{{ ruta starts with 'nobelio_recepcion_' ? 'on' }}" href="{{ path('nobelio_recepcion_lista') }}">Recepción</a>
+                </div>
+            </details>
+
+            <details class="nav-group" {{ ruta starts with 'tantalo_' ? 'open' }}>
+                <summary>Tántalo</summary>
+                <div class="nav-sub">
+                    <a class="{{ ruta == 'tantalo_monitor' ? 'on' }}" href="{{ path('tantalo_monitor') }}">Monitor</a>
                 </div>
             </details>
         </div>
