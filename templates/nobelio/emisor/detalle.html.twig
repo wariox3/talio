@@ -124,6 +124,13 @@
             {% set tiposSoftware = { 'nomina': 'Nómina', 'facturacion': 'Facturación', 'documento_equivalente': 'Documento equivalente' } %}
             <div class="filters">
                 <div class="f-right">
+                    {# Pregunta a la DIAN las resoluciones de los softwares
+                       del emisor y las muestra en una ventana; no guarda
+                       nada. El de nomina no se numera con resolucion: si no
+                       hay otro, no tiene que consultar. #}
+                    {% if software|filter(p => p.tipo|default('') != 'nomina')|length > 0 %}
+                        <button type="button" class="ghost" onclick="abrirVentana('{{ path('nobelio_software_resolucion_consulta', { 'id': emisor.id }) }}', 'ResolucionConsulta', 500, 1100)">Resoluciones DIAN</button>
+                    {% endif %}
                     <button type="button" class="ghost" onclick="abrirVentana('{{ path('nobelio_emisor_software_nuevo', { 'id': emisor.id }) }}', 'SoftwareNuevo', 430, 640)">Nuevo</button>
                 </div>
             </div>
@@ -164,13 +171,6 @@
                                    nomina, y sin el set aceptado. #}
                                 {% if programa.tipo|default('') in ['facturacion', 'nomina'] and not programa.set_pruebas_aceptado %}
                                     <a href="javascript:abrirVentana('{{ path('nobelio_software_habilitar', { 'id': programa.id }) }}', 'SoftwareHabilitar', 600, 900)">Habilitar</a>
-                                {% endif %}
-                                {# Pregunta a la DIAN las resoluciones de este
-                                   software y las muestra en una ventana; no
-                                   guarda nada. El de nomina no se numera con
-                                   resolucion, asi que no tiene que consultar. #}
-                                {% if programa.tipo|default('') != 'nomina' %}
-                                    <a href="javascript:abrirVentana('{{ path('nobelio_software_resolucion_consulta', { 'id': programa.id }) }}', 'ResolucionConsulta', 500, 1100)">Resoluciones</a>
                                 {% endif %}
                                 {# Desactivar deshace la habilitacion: baja el
                                    set de pruebas aceptado del software y el

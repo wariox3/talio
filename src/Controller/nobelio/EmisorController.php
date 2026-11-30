@@ -414,45 +414,37 @@ class EmisorController extends AbstractController
     }
 
     /**
-     * Ventana que consulta en la DIAN las resoluciones de un software y
-     * muestra lo que responde.
+     * Ventana que consulta en la DIAN las resoluciones del emisor y muestra
+     * lo que responde, separado por software.
      *
-     * La DIAN asocia los prefijos al software, no al emisor, asi que la
-     * consulta cuelga de la linea del software. El de nomina no se numera con
-     * resolucion —Nobelio responde 400—, y por eso el detalle no la ofrece en
-     * esas lineas.
+     * Nobelio pregunta los rangos de numeracion (GetNumberingRange) con cada
+     * software del emisor que se numera con resolucion —facturacion y
+     * documento equivalente; el de nomina no— y no guarda nada. Sin ninguno
+     * responde 400, y si la DIAN falla con alguno, 502.
      *
-     * La consulta solo previsualiza: Nobelio pregunta los rangos de
-     * numeracion (GetNumberingRange) y no guarda nada. La clave tecnica no
-     * viaja; solo se dice si la DIAN la trae. Cuando no hay rangos,
-     * `descripcion` es la que explica por que ("No registra prefijos
-     * asociados al codigo de software"), y por eso se muestra siempre.
+     * La clave tecnica no viaja; solo se dice si la DIAN la trae. Cuando un
+     * software no tiene rangos, `descripcion` es la que explica por que ("No
+     * registra prefijos asociados al codigo de software"), y por eso se
+     * muestra siempre.
      *
-     * Guardarlas es cosa de resolucionImportar(), que va por emisor y se
-     * ofrece en la pestaña de resoluciones.
+     * Guardarlas es cosa de resolucionImportar(), que se ofrece en la pestaña
+     * de resoluciones.
      */
     #[Route('/nobelio/software/resolucion-consulta/{id}', name: 'nobelio_software_resolucion_consulta', requirements: ['id' => '\\d+'])]
     public function resolucionConsulta(Nobelio $nobelio, int $id): Response
     {
-        $consulta = [];
-        $respuesta = $nobelio->consumoGet('api/emisores/resolucion/consulta-dian/', ['software' => $id]);
+        $softwares = [];
+        $respuesta = $nobelio->consumoGet('api/emisores/software/resolucion-consulta/', ['emisor' => $id]);
         if ($respuesta['error']) {
             $this->addFlash('danger', "Nobelio: {$respuesta['mensaje']}");
         } else {
-            $consulta = $respuesta['datos'];
-        }
-
-        // Solo para encabezar la ventana: que se vea de que software son.
-        $software = [];
-        $respuestaSoftware = $nobelio->consumoGet("api/emisores/software/{$id}/");
-        if (!$respuestaSoftware['error']) {
-            $software = $respuestaSoftware['datos'];
+            $softwares = $respuesta['datos']['softwares'] ?? [];
         }
 
         return $this->render('nobelio/emisor/resolucion_consulta.html.twig', [
-            'software' => $software,
-            'consulta' => $consulta,
-            'rangos' => $consulta['rangos'] ?? [],
+            'emisor' => $id,
+            'softwares' => $softwares,
+            'tiposSoftware' => array_flip(self::TIPOS_SOFTWARE),
         ]);
     }
 

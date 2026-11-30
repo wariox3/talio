@@ -2,53 +2,62 @@
 {% import '_macros.html.twig' as ui %}
 {% block title %}Resoluciones en la DIAN · Talio{% endblock %}
 {% block ruta %}
-    Resoluciones en la DIAN · Software <b>{{ software.identificador|default('') }}</b>
+    Resoluciones en la DIAN · Emisor <b>{{ emisor }}</b>
 {% endblock %}
 {% block content %}
-    <div class="block">
-        {{ ui.cabecera('Resoluciones en la DIAN', rangos|length ~ ' registros') }}
-        {# Lo que responde la DIAN, sin guardar nada: importarlas se hace por
-           emisor, desde la pestaña de resoluciones de su detalle. La
-           descripcion va siempre: cuando no hay rangos es la que dice por que. #}
-        {% if consulta %}
+    {# Lo que responde la DIAN por cada software, sin guardar nada: importarlas
+       se hace desde la pestaña de resoluciones del emisor. La descripcion va
+       siempre: cuando no hay resoluciones es la que dice por que. #}
+    {% for programa in softwares %}
+        <div class="block">
+            {{ ui.cabecera(tiposSoftware[programa.tipo]|default(programa.tipo), programa.resoluciones|length ~ ' registros') }}
             <dl class="ficha">
+                <dt>Software</dt>
+                <dd>{{ programa.identificador }}</dd>
+                <dt>Ambiente</dt>
+                <dd>{{ programa.ambiente == 1 ? 'Producción' : 'Habilitación' }}</dd>
                 <dt>Código</dt>
-                <dd>{{ consulta.codigo|default('') }}</dd>
+                <dd>{{ programa.codigo }}</dd>
                 <dt>Descripción</dt>
-                <dd>{{ consulta.descripcion|default('') }}</dd>
+                <dd>{{ programa.descripcion }}</dd>
             </dl>
-        {% endif %}
-        <div class="table-scroll">
-            <table class="data">
-                <thead>
-                <tr>
-                    <th class="num">Número</th>
-                    <th>Fecha</th>
-                    <th>Prefijo</th>
-                    <th class="num">Rango desde</th>
-                    <th class="num">Rango hasta</th>
-                    <th>Vigente desde</th>
-                    <th>Vigente hasta</th>
-                    <th>Clave técnica</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for rango in rangos %}
+            <div class="table-scroll">
+                <table class="data">
+                    <thead>
                     <tr>
-                        <td class="num">{{ rango.numero_resolucion }}</td>
-                        <td class="fecha">{{ rango.fecha_resolucion }}</td>
-                        <td>{{ rango.prefijo }}</td>
-                        <td class="num">{{ rango.rango_desde }}</td>
-                        <td class="num">{{ rango.rango_hasta }}</td>
-                        <td class="fecha">{{ rango.vigente_desde }}</td>
-                        <td class="fecha">{{ rango.vigente_hasta }}</td>
-                        <td>{{ ui.estado(rango.tiene_clave_tecnica, 'Con clave', 'Sin clave') }}</td>
+                        <th class="num">Número</th>
+                        <th>Fecha</th>
+                        <th>Prefijo</th>
+                        <th class="num">Rango desde</th>
+                        <th class="num">Rango hasta</th>
+                        <th>Vigente desde</th>
+                        <th>Vigente hasta</th>
+                        <th>Clave técnica</th>
                     </tr>
-                {% else %}
-                    <tr><td colspan="8">La DIAN no devolvió resoluciones para este software.</td></tr>
-                {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                    {% for resolucion in programa.resoluciones %}
+                        <tr>
+                            <td class="num">{{ resolucion.numero_resolucion }}</td>
+                            <td class="fecha">{{ resolucion.fecha_resolucion }}</td>
+                            <td>{{ resolucion.prefijo }}</td>
+                            <td class="num">{{ resolucion.rango_desde }}</td>
+                            <td class="num">{{ resolucion.rango_hasta }}</td>
+                            <td class="fecha">{{ resolucion.vigente_desde }}</td>
+                            <td class="fecha">{{ resolucion.vigente_hasta }}</td>
+                            <td>{{ ui.estado(resolucion.tiene_clave_tecnica, 'Con clave', 'Sin clave') }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="8">La DIAN no devolvió resoluciones para este software.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
+    {% else %}
+        <div class="block">
+            {{ ui.cabecera('Resoluciones en la DIAN', '') }}
+            <p>No se pudieron consultar las resoluciones.</p>
+        </div>
+    {% endfor %}
 {% endblock %}
