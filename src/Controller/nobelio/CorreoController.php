@@ -8,6 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
@@ -33,6 +34,7 @@ class CorreoController extends AbstractController
     {
         $form = $this->createFormBuilder()
             ->add('estado', ChoiceType::class, ['required' => false, 'choices' => self::ESTADOS])
+            ->add('envelopeTo', TextType::class, ['required' => false])
             ->add('search', TextType::class, ['required' => false])
             ->add('btnFiltrar', SubmitType::class, ['label' => 'Filtrar'])
             ->add('btnAnterior', SubmitType::class, ['label' => 'Anterior'])
@@ -45,10 +47,12 @@ class CorreoController extends AbstractController
         $pagina = max(1, (int) $request->request->get('pagina', 1));
         $estado = '';
         $busqueda = '';
+        $destinatario = '';
 
         if ($form->isSubmitted() && $form->isValid()) {
             $estado = (string) $form->get('estado')->getData();
             $busqueda = trim((string) $form->get('search')->getData());
+            $destinatario = trim((string) $form->get('envelopeTo')->getData());
             if ($form->get('btnFiltrar')->isClicked()) {
                 $pagina = 1;
             } elseif ($form->get('btnAnterior')->isClicked()) {
@@ -63,6 +67,10 @@ class CorreoController extends AbstractController
         $parametros = ['page' => $pagina, 'ordering' => '-recibido_en,-id'];
         if ($estado !== '') {
             $parametros['estado'] = $estado;
+        }
+        if ($destinatario !== '') {
+            // Contiene, sin distinguir mayusculas: basta el NIT del alias.
+            $parametros['envelope_to'] = $destinatario;
         }
         if ($busqueda !== '') {
             // El SearchFilter mira el remitente, el asunto y el Message-ID.
@@ -125,6 +133,33 @@ class CorreoController extends AbstractController
             'documentos' => $respuesta['datos']['documentos'] ?? [],
             'adjuntos' => $adjuntos,
         ]);
+    }
+
+    /**
+     * Baja el correo original tal como llego (.eml), que Nobelio saca de R2.
+     * Una carga manual no tiene MIME, y uno que ya no este en R2 tampoco:
+     * Nobelio responde 404 diciendolo y ese mensaje sale en la ficha. Siempre
+     * como descarga: el correo es de un tercero y no debe abrirse aqui.
+     */
+    #[Route('/nobelio/correo/mime/{id}', name: 'nobelio_correo_mime', requirements: ['id' => '\d+'])]
+    public function mime(Nobelio $nobelio, string $id): Response
+    {
+        $respuesta = $nobelio->consumoArchivo("api/recepcion/correo/{$id}/mime/");
+        if ($respuesta['error']) {
+            $this->addFlash('danger', "Nobelio: {$respuesta['mensaje']}");
+
+            return $this->redirectToRoute('nobelio_correo_detalle', ['id' => $id]);
+        }
+
+        $descarga = new Response($respuesta['contenido'], Response::HTTP_OK, [
+            'Content-Type' => 'message/rfc822',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $descarga->headers->set('Content-Disposition', $descarga->headers->makeDisposition(
+            ResponseHeaderBag::DISPOSITION_ATTACHMENT, "correo-{$id}.eml",
+        ));
+
+        return $descarga;
     }
 
     /**

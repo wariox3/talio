@@ -11,6 +11,8 @@
     <div class="block">
         <div class="filters">
             {{ ui.campo('Estado', form.estado) }}
+            {# Contiene: sirve la direccion completa o solo el NIT. #}
+            {{ ui.campo('Destinatario', form.envelopeTo) }}
             {# El SearchFilter de Nobelio mira el remitente, el asunto y el
                Message-ID. #}
             {{ ui.campo('Remitente, asunto o Message-ID', form.search) }}

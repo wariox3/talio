@@ -8,6 +8,10 @@
 {% endblock %}
 {% block acciones %}
     {{ include('nobelio/correo/_estados.html.twig', { estado: correo.estado }) }}
+    {# El correo original, de R2. Las cargas manuales no tienen MIME. #}
+    {% if correo.raw_key %}
+        <button type="button" class="ghost" onclick="location.href='{{ path('nobelio_correo_mime', { 'id': correo.id }) }}'">Descargar .eml</button>
+    {% endif %}
     {# Borrado de administracion: en cualquier estado, con sus documentos y
        todos sus archivos. Solo el staff o una llave de alcance global; con
        otra llave Nobelio responde 403 y sale ese mensaje. El form va al final
