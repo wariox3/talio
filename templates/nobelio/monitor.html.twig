@@ -56,9 +56,7 @@
     </div>
 
     <div class="block">
-        {{ ui.cabecera('Documentos emitidos por hora', parcial
-            ? 'Últimas 24 h · parcial (primeros ' ~ maxDocumentos ~ ')'
-            : 'Últimas 24 h · ' ~ totalEmitidos|number_format(0, ',', '.')) }}
+        {{ ui.cabecera('Documentos emitidos por hora', 'Últimas 24 h · ' ~ totalEmitidos|number_format(0, ',', '.')) }}
         {% if errorGrafica %}
             <p class="hint">No se pudo armar la gráfica: Nobelio no respondió.</p>
         {% else %}
