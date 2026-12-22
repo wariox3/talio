@@ -36,6 +36,7 @@ class DocumentoController extends AbstractController
     public function lista(Request $request, Nobelio $nobelio): Response
     {
         $form = $this->createFormBuilder()
+            ->add('id', TextType::class, ['required' => false])
             ->add('estado', ChoiceType::class, ['required' => false, 'choices' => self::ESTADOS])
             ->add('respuestaValidado', ChoiceType::class, ['required' => false, 'choices' => self::RESPUESTA_VALIDADO])
             ->add('numero', TextType::class, ['required' => false])
@@ -49,12 +50,14 @@ class DocumentoController extends AbstractController
         // La pagina viaja en un hidden propio, fuera del form, para poder
         // recalcularla despues de handleRequest sin pelearse con el form.
         $pagina = max(1, (int) $request->request->get('pagina', 1));
+        $id = '';
         $estado = '';
         $respuestaValidado = '';
         $numero = '';
         $emisor = '';
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $id = trim((string) $form->get('id')->getData());
             $estado = (string) $form->get('estado')->getData();
             $respuestaValidado = (string) $form->get('respuestaValidado')->getData();
             $numero = trim((string) $form->get('numero')->getData());
@@ -71,6 +74,7 @@ class DocumentoController extends AbstractController
             // vuelve a pedir por GET: el filtro y la pagina llegan en la query
             // (los pone redirigirALista()) y hay que devolverselos al form, o
             // cada accion tiraria al usuario a la primera pagina sin filtrar.
+            $id = trim((string) $request->query->get('id', ''));
             $estado = (string) $request->query->get('estado', '');
             if (!in_array($estado, self::ESTADOS, true)) {
                 $estado = '';
@@ -82,6 +86,7 @@ class DocumentoController extends AbstractController
             $numero = trim((string) $request->query->get('numero', ''));
             $emisor = trim((string) $request->query->get('emisor', ''));
             $pagina = max(1, (int) $request->query->get('pagina', 1));
+            $form->get('id')->setData($id);
             $form->get('estado')->setData($estado);
             $form->get('respuestaValidado')->setData($respuestaValidado);
             $form->get('numero')->setData($numero);
@@ -116,8 +121,28 @@ class DocumentoController extends AbstractController
         $hayAnterior = false;
         $haySiguiente = false;
 
-        $respuesta = $nobelio->consumoGet('api/documentos/documento/', $parametros);
-        if ($respuesta['error']) {
+        if ($id !== '') {
+            // El listado de Nobelio no filtra por id (ignoraria el parametro y
+            // los traeria todos), asi que se pide el detalle, que aplica los
+            // demas filtros igual que el listado. Hay una sola pagina.
+            $pagina = 1;
+            unset($parametros['page'], $parametros['ordering']);
+            if (!Nobelio::esUuid($id)) {
+                $this->addFlash('danger', 'El id del documento no es válido: debe ser el UUID completo.');
+            } else {
+                $respuesta = $nobelio->consumoGet("api/documentos/documento/{$id}/", $parametros);
+                if (!$respuesta['error']) {
+                    // El detalle trae los errores y no el conteo del listado.
+                    $documento = $respuesta['datos'];
+                    $documento['total_errores'] = count($documento['errores'] ?? []);
+                    $documentos = [$documento];
+                    $total = 1;
+                } elseif ($respuesta['status'] !== 404) {
+                    // Un 404 es solo que no hay coincidencias: lista vacia.
+                    $this->addFlash('danger', "Nobelio: {$respuesta['mensaje']}");
+                }
+            }
+        } elseif (($respuesta = $nobelio->consumoGet('api/documentos/documento/', $parametros))['error']) {
             $this->addFlash('danger', "Nobelio: {$respuesta['mensaje']}");
         } else {
             $datos = $respuesta['datos'];
@@ -130,6 +155,7 @@ class DocumentoController extends AbstractController
         return $this->render('nobelio/documento/lista.html.twig', [
             'form' => $form->createView(),
             'documentos' => $documentos,
+            'id' => $id,
             'estado' => $estado,
             'respuestaValidado' => $respuestaValidado,
             'numero' => $numero,
@@ -172,6 +198,13 @@ class DocumentoController extends AbstractController
             if ($valor !== '') {
                 $parametros[$filtro] = $valor;
             }
+        }
+
+        // En el POST el filtro va como filtro_id: "id" es el documento sobre
+        // el que actua el boton.
+        $id = trim((string) $request->request->get('filtro_id', ''));
+        if ($id !== '') {
+            $parametros['id'] = $id;
         }
 
         $pagina = max(1, (int) $request->request->get('pagina', 1));
