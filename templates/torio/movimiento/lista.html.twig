@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+{% block title %}Movimientos · Talio{% endblock %}
+{% block ruta %}Torio <span>/</span> <b>Movimientos</b>{% endblock %}
+{% block acciones %}
+    <span class="stamp">{{ total }} movimiento{{ total == 1 ? '' : 's' }}</span>
+{% endblock %}
+{% block content %}
+    {{ form_start(form) }}
+    <div class="block">
+        <div class="filters">
+            {{ ui.campo('Desde', form.fecha_desde) }}
+            {{ ui.campo('Hasta', form.fecha_hasta) }}
+            {{ ui.campo('Id cliente', form.cliente_id) }}
+            {{ include('torio/_paginacion.html.twig', { 'excel': path('torio_movimiento_excel') }) }}
+        </div>
+        <div class="table-scroll">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Fecha</th>
+                    <th>Id cliente</th>
+                    <th>Cliente</th>
+                    <th>Usuario</th>
+                    <th>Tipo</th>
+                    <th>Concepto</th>
+                    <th class="num">Valor</th>
+                    <th>Vence</th>
+                    <th>Transacción</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for movimiento in registros %}
+                    <tr>
+                        <td class="id">{{ movimiento.id }}</td>
+                        <td class="fecha">{{ movimiento.fecha|date('Y-m-d H:i', false) }}</td>
+                        <td class="id">
+                            {%- if movimiento.cliente_id -%}
+                                <a href="{{ path('torio_cliente_detalle', { 'id': movimiento.cliente_id }) }}">{{ movimiento.cliente_id }}</a>
+                            {%- endif -%}
+                        </td>
+                        <td>{{ movimiento.cliente_nombre }}</td>
+                        <td>{{ movimiento.usuario_email }}</td>
+                        <td>{{ movimiento.tipo|capitalize }}</td>
+                        <td>{{ movimiento.concepto }}</td>
+                        <td class="num">{{ movimiento.valor|number_format(0, ',', '.') }}</td>
+                        <td class="fecha">{{ movimiento.fecha_vence }}</td>
+                        <td class="id">
+                            {%- if movimiento.transaccion -%}
+                                <a href="{{ path('torio_evento_pago_lista', { 'transaccion': movimiento.transaccion }) }}">{{ movimiento.transaccion }}</a>
+                            {%- endif -%}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="10">No hay movimientos que mostrar.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{ form_end(form) }}
+{% endblock %}

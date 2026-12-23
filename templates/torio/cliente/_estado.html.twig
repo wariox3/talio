@@ -1,0 +1,7 @@
+{# En qué va la creación del contenedor (CtnCliente.ESTADO_CHOICES en Torio). #}
+{% import '_macros.html.twig' as ui %}
+{%- if cliente.estado == 'creando' -%}
+    <span class="tag warn"><span class="dot"></span>Creando</span>
+{%- else -%}
+    {{ ui.estadoCritico(cliente.estado == 'listo', 'Listo', cliente.estado|capitalize) }}
+{%- endif -%}

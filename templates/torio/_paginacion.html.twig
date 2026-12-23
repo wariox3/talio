@@ -1,0 +1,12 @@
+{# Botones de las listas de Torio. Filtrar va de primero y sin `pagina`: es el
+   que dispara Enter, y un filtro nuevo empieza en la primera página.
+   `excel`, opcional, es la ruta que exporta la lista con los mismos filtros. #}
+<div class="f-right">
+    <button type="submit">Filtrar</button>
+    {% if excel is defined %}
+        <button type="submit" class="ghost" formaction="{{ excel }}">Excel</button>
+    {% endif %}
+    <button type="submit" class="ghost" name="pagina" value="{{ pagina - 1 }}" {{ hayAnterior ? '' : 'disabled' }}>Anterior</button>
+    <button type="submit" class="ghost" name="pagina" value="{{ pagina + 1 }}" {{ haySiguiente ? '' : 'disabled' }}>Siguiente</button>
+    <span class="f-count">Página {{ pagina }}</span>
+</div>

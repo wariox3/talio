@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+{% import 'torio/_kpi.html.twig' as kpi %}
+
+{% block title %}Monitor Torio · Talio{% endblock %}
+{% block ruta %}Torio <span>/</span> <b>Monitor</b>{% endblock %}
+
+{% block acciones %}
+    <span class="stamp">{{ "now"|date('H:i:s', 'America/Bogota') }}</span>
+{% endblock %}
+
+{% block content %}
+    {% set reloj = 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2' %}
+    {% set triangulo = 'M12 3l10 18H2L12 3zM12 10v5M12 18h.01' %}
+    {% set tarjeta = 'M3 5h18v14H3zM3 10h18' %}
+    <div class="block">
+        {{ ui.cabecera('Contenedores, suscripciones y pagos') }}
+        <div class="kpis kpis--5">
+            {{ kpi.tarjeta('Contenedores con error', conteos.conError ?? null, path('torio_cliente_lista', filtros.conError), 'crit', 'Falló la creación', 'Sin errores', triangulo) }}
+            {{ kpi.tarjeta('Contenedores creándose', conteos.creando ?? null, path('torio_cliente_lista', filtros.creando), 'warn', 'En proceso', 'Ninguno en proceso', reloj) }}
+            {{ kpi.tarjeta('Activos sin suscripción vigente', conteos.sinSuscripcion ?? null, path('torio_cliente_lista', filtros.sinSuscripcion), 'warn', 'Vencida o sin suscripción', 'Todos vigentes', triangulo) }}
+            {{ kpi.tarjeta('Suscripciones por vencer', conteos.porVencer ?? null, path('torio_suscripcion_lista', filtros.porVencer), 'warn', 'En los próximos ' ~ diasPorVencer ~ ' días', 'Ninguna en ' ~ diasPorVencer ~ ' días', reloj) }}
+            {# La API no filtra por "sin aplicar": el enlace lleva a los aprobados
+               del mismo periodo, donde esos salen marcados. #}
+            {{ kpi.tarjeta('Pagos sin aplicar', conteos.sinAplicar ?? null, path('torio_evento_pago_lista', filtros.aprobados), 'crit', 'Requiere revisión · ' ~ diasPagos ~ ' días', 'Todos aplicados · ' ~ diasPagos ~ ' días', tarjeta) }}
+        </div>
+    </div>
+
+    <div class="block">
+        {{ ui.cabecera('Pagos aprobados por día', 'Últimos ' ~ diasPagos ~ ' días · ' ~ data|reduce((suma, n) => suma + n, 0)|number_format(0, ',', '.') ~ ' · $' ~ valorAprobado|number_format(0, ',', '.')) }}
+        {% if conteos is null %}
+            <p class="hint">No se pudo armar la gráfica: Torio no respondió.</p>
+        {% else %}
+            <div class="chart-wrap">
+                <svg data-grafica
+                     data-labels="{{ labels|json_encode }}"
+                     data-valores="{{ data|json_encode }}"
+                     data-unidad="pagos"></svg>
+                <div class="chart-tip"></div>
+            </div>
+            <div class="chart-cap"><i></i>Eventos de pago aprobados, por día en que llegaron a Torio</div>
+        {% endif %}
+    </div>
+
+    <div class="block">
+        {{ ui.cabecera('Últimos eventos de pago', '10 más recientes') }}
+        <div class="table-scroll">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Recibido</th>
+                    <th>Entorno</th>
+                    <th>Transacción</th>
+                    <th>Método</th>
+                    <th>Cliente</th>
+                    <th class="num">Valor</th>
+                    <th>Estado</th>
+                    <th>Aplicado</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for evento in ultimosEventos %}
+                    <tr>
+                        <td class="fecha">{{ evento.fecha|date('Y-m-d H:i', false) }}</td>
+                        <td>{{ evento.entorno }}</td>
+                        <td class="id">
+                            {%- if evento.transaccion -%}
+                                <a href="{{ path('torio_evento_pago_lista', { 'transaccion': evento.transaccion }) }}">{{ evento.transaccion }}</a>
+                            {%- endif -%}
+                        </td>
+                        <td>{{ evento.metodo_pago }}</td>
+                        <td>{{ evento.cliente_nombre }}</td>
+                        <td class="num">{{ evento.vr_original|number_format(0, ',', '.') }}</td>
+                        <td>{{ include('torio/_estado_pago.html.twig') }}</td>
+                        <td>{{- include('torio/_aplicado.html.twig')|trim|raw -}}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="8">{{ conteos is null ? 'Torio no respondió.' : 'Sin eventos de pago.' }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/grafica.js') }}"></script>
+{% endblock %}

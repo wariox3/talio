@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+{% block title %}Cliente {{ cliente.id }} · Talio{% endblock %}
+{% block ruta %}
+    Torio <span>/</span>
+    <a href="{{ path('torio_cliente_lista') }}">Clientes</a> <span>/</span>
+    <b>{{ cliente.nombre }}</b>
+{% endblock %}
+{% block acciones %}
+    <a href="{{ path('torio_suscripcion_lista', { 'cliente_id': cliente.id }) }}">Suscripciones</a>
+    <a href="{{ path('torio_movimiento_lista', { 'cliente_id': cliente.id }) }}">Movimientos</a>
+{% endblock %}
+{% block content %}
+    <div class="block">
+        {{ ui.cabecera('Cliente') }}
+        <dl class="ficha">
+            <dt>Id</dt>
+            <dd>{{ cliente.id }}</dd>
+            <dt>Schema</dt>
+            <dd>{{ cliente.schema_name }}</dd>
+            <dt>Nombre</dt>
+            <dd>{{ cliente.nombre }}</dd>
+            <dt>Correo</dt>
+            <dd>{{ cliente.correo }}</dd>
+            <dt>Celular</dt>
+            <dd>{{ cliente.celular }}</dd>
+            <dt>Usuarios</dt>
+            <dd>{{ cliente.usuarios }}</dd>
+            <dt>Propietario</dt>
+            <dd>{{ cliente.owner_nombre_corto }}</dd>
+            <dt>Correo propietario</dt>
+            <dd>{{ cliente.owner_email }}</dd>
+            <dt>Creado</dt>
+            <dd>{{ cliente.fecha_creacion ? cliente.fecha_creacion|date('Y-m-d H:i', false) }}</dd>
+            <dt>Última conexión</dt>
+            <dd>{{ cliente.fecha_ultima_conexion ? cliente.fecha_ultima_conexion|date('Y-m-d H:i', false) }}</dd>
+            <dt>Estado</dt>
+            <dd>{{ include('torio/cliente/_estado.html.twig') }}</dd>
+            <dt>Activo</dt>
+            <dd>{{ ui.estado(cliente.activo) }}</dd>
+        </dl>
+    </div>
+    <div class="block">
+        {{ ui.cabecera('Suscripción actual') }}
+        <dl class="ficha">
+            <dt>Plan</dt>
+            <dd>{{ cliente.suscripcion_tipo_nombre }}</dd>
+            <dt>Frecuencia</dt>
+            <dd>{{ include('torio/_frecuencia.html.twig', { 'frecuencia': cliente.suscripcion_frecuencia }) }}</dd>
+            <dt>Vence</dt>
+            <dd>{{ cliente.suscripcion_fecha_fin }}</dd>
+            <dt>Vigencia</dt>
+            <dd>{{ ui.estadoCritico(cliente.suscripcion_vigente, 'Vigente', cliente.suscripcion_id ? 'Vencida' : 'Sin suscripción') }}</dd>
+        </dl>
+    </div>
+{% endblock %}

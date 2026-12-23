@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+{% block title %}Eventos de pago · Talio{% endblock %}
+{% block ruta %}Torio <span>/</span> <b>Eventos de pago</b>{% endblock %}
+{% block acciones %}
+    <span class="stamp">{{ total }} evento{{ total == 1 ? '' : 's' }}</span>
+{% endblock %}
+{% block content %}
+    {{ form_start(form) }}
+    <div class="block">
+        <div class="filters">
+            {{ ui.campo('Desde', form.fecha_desde) }}
+            {{ ui.campo('Hasta', form.fecha_hasta) }}
+            {{ ui.campo('Estado', form.estado) }}
+            {{ ui.campo('Transacción', form.transaccion) }}
+            {{ ui.campo('Referencia', form.referencia) }}
+            {{ include('torio/_paginacion.html.twig') }}
+        </div>
+        <div class="table-scroll">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Recibido</th>
+                    <th>Pagado</th>
+                    <th>Entorno</th>
+                    <th>Transacción</th>
+                    <th>Referencia</th>
+                    <th>Método</th>
+                    <th>Correo</th>
+                    <th class="num">Valor</th>
+                    <th>Estado</th>
+                    <th>Aplicado</th>
+                    <th>Cliente</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for evento in registros %}
+                    <tr>
+                        <td class="id">{{ evento.id }}</td>
+                        <td class="fecha">{{ evento.fecha|date('Y-m-d H:i', false) }}</td>
+                        <td class="fecha">{{ evento.fecha_transaccion ? evento.fecha_transaccion|date('Y-m-d H:i', false) }}</td>
+                        <td>{{ evento.entorno }}</td>
+                        <td class="id">{{ evento.transaccion }}</td>
+                        <td class="id">{{ evento.referencia }}</td>
+                        <td>{{ evento.metodo_pago }}</td>
+                        <td>{{ evento.correo }}</td>
+                        <td class="num">{{ evento.vr_original|number_format(0, ',', '.') }}</td>
+                        <td>{{ include('torio/_estado_pago.html.twig') }}</td>
+                        <td>{{- include('torio/_aplicado.html.twig')|trim|raw -}}</td>
+                        <td>{{ evento.cliente_nombre }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="12">No hay eventos de pago que mostrar.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{ form_end(form) }}
+{% endblock %}

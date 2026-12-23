@@ -30,4 +30,18 @@ class ExcelTest extends TestCase
 
         $this->assertSame([['Id', 'Nombre'], [1, 'Uno'], [2, '']], $filas);
     }
+
+    public function testUnTextoConIgualNoSeVuelveFormula(): void
+    {
+        $respuesta = (new Excel())->descarga('x.xlsx', 'hoja', ['Nombre'], [['=1+1']]);
+        $ruta = $respuesta->getFile()->getPathname();
+        $zip = new \ZipArchive();
+        $zip->open($ruta);
+        $xml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        unlink($ruta);
+
+        $this->assertStringContainsString('=1+1', $xml);
+        $this->assertStringNotContainsString('<f>', $xml);
+    }
 }

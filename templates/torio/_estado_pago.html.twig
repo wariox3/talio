@@ -1,0 +1,10 @@
+{# Estado de un evento de pago: los de una transacción de Wompi. #}
+{% set estados = {
+    'APPROVED': ['ok', 'Aprobado'],
+    'PENDING': ['warn', 'Pendiente'],
+    'DECLINED': ['crit', 'Rechazado'],
+    'VOIDED': ['idle', 'Anulado'],
+    'ERROR': ['crit', 'Error'],
+} %}
+{% set estado = estados[evento.estado]|default(['idle', evento.estado]) %}
+<span class="tag {{ estado[0] }}"><span class="dot"></span>{{ estado[1] }}</span>

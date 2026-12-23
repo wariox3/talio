@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+{% block title %}Clientes · Talio{% endblock %}
+{% block ruta %}Torio <span>/</span> <b>Clientes</b>{% endblock %}
+{% block acciones %}
+    <span class="stamp">{{ total }} cliente{{ total == 1 ? '' : 's' }}</span>
+{% endblock %}
+{% block content %}
+    {{ form_start(form) }}
+    <div class="block">
+        <div class="filters">
+            {{ ui.campo('Nombre o schema', form.nombre) }}
+            {{ ui.campo('Estado', form.estado) }}
+            {{ ui.campo('Activo', form.activo) }}
+            {{ ui.campo('Suscripción', form.suscripcion_vigente) }}
+            {{ include('torio/_paginacion.html.twig') }}
+        </div>
+        <div class="table-scroll">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Schema</th>
+                    <th>Nombre</th>
+                    <th>Propietario</th>
+                    <th>Celular</th>
+                    <th class="num">Usuarios</th>
+                    <th>Creado</th>
+                    <th>Última conexión</th>
+                    <th>Estado</th>
+                    <th>Activo</th>
+                    <th>Plan</th>
+                    <th>Frecuencia</th>
+                    <th>Vence</th>
+                    <th>Suscripción</th>
+                    <th>Ver</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for cliente in registros %}
+                    <tr>
+                        <td class="id">
+                            <a href="{{ path('torio_cliente_detalle', { 'id': cliente.id }) }}">{{ cliente.id }}</a>
+                        </td>
+                        <td class="id">{{ cliente.schema_name }}</td>
+                        <td>{{ cliente.nombre }}</td>
+                        <td title="{{ cliente.owner_nombre_corto }}">{{ cliente.owner_email }}</td>
+                        <td>{{ cliente.celular }}</td>
+                        <td class="num">{{ cliente.usuarios }}</td>
+                        <td class="fecha">{{ cliente.fecha_creacion ? cliente.fecha_creacion|date('Y-m-d H:i', false) }}</td>
+                        <td class="fecha">{{ cliente.fecha_ultima_conexion ? cliente.fecha_ultima_conexion|date('Y-m-d H:i', false) }}</td>
+                        <td>{{ include('torio/cliente/_estado.html.twig') }}</td>
+                        <td>{{ ui.estado(cliente.activo) }}</td>
+                        <td>{{ cliente.suscripcion_tipo_nombre }}</td>
+                        <td>{{ include('torio/_frecuencia.html.twig', { 'frecuencia': cliente.suscripcion_frecuencia }) }}</td>
+                        <td class="fecha">{{ cliente.suscripcion_fecha_fin }}</td>
+                        <td>{{ ui.estadoCritico(cliente.suscripcion_vigente, 'Vigente', cliente.suscripcion_id ? 'Vencida' : 'Sin suscripción') }}</td>
+                        <td class="acciones">
+                            <a href="{{ path('torio_suscripcion_lista', { 'cliente_id': cliente.id }) }}">Suscripciones</a>
+                            <a href="{{ path('torio_movimiento_lista', { 'cliente_id': cliente.id }) }}">Movimientos</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="15">No hay clientes que mostrar.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{ form_end(form) }}
+{% endblock %}

@@ -7,8 +7,9 @@ de Lantano.
 
 | Menú | Qué hace | Habla con |
 |---|---|---|
-| Servicios → Nobelio | Monitor (rechazados, emitidos por hora en 24 h, últimos 10), cuentas (con sus webhooks), emisores (software, resoluciones, webhooks, pruebas), documentos y nóminas electrónicas | API de Nobelio |
+| Servicios → Nobelio | Monitor (rechazados, emitidos por hora en 24 h, últimos 10), cuentas (con sus webhooks), emisores (software, resoluciones, webhooks, pruebas), documentos y nóminas electrónicas, consumos por periodo (con Excel) | API de Nobelio |
 | Servicios → Tántalo | Monitor de la cola de decodificación | API de Tántalo |
+| Servicios → Torio | Monitor (contenedores con error o creándose, suscripciones vencidas y por vencer, pagos sin aplicar, aprobados por día en 30 días, últimos 10 eventos), clientes (contenedores), suscripciones, movimientos (con Excel) y eventos de pago; solo consulta | API de integración de Torio |
 | Servicios externos → Kiai | Consumos por aliado y mes (Excel) | API de Kiai |
 | Auditoría → WebServer | Monitor acceso: accesos de los servidores web por hora, IP, API key, host y ruta. Monitor error: errores de los error.log por hora, nivel, módulo, sitio, IP y mensaje más repetido | PostgreSQL de Lantano |
 
@@ -182,7 +183,7 @@ Fuera del servidor:
   lo mismo para cada proyecto que se agregue.
 - **Base de Lantano:** permitir la IP nueva en el firewall y en el
   `pg_hba.conf` del PostgreSQL, o Auditoría → WebServer no conecta.
-- **APIs:** si Tántalo, Nobelio o Kiai filtran por IP,
+- **APIs:** si Tántalo, Nobelio, Torio o Kiai filtran por IP,
   agregar la nueva.
 
 ### 7. Comprobar
@@ -217,7 +218,7 @@ src/
   Controller/<servicio>/   Un directorio por entrada del menú; rutas /<servicio>/...
   Utilidades/
     ClienteApi.php         Base de los clientes HTTP (ver abajo)
-    Tantalo.php  Nobelio.php  Softgic.php (Kiai)
+    Tantalo.php  Nobelio.php  Torio.php  Softgic.php (Kiai)
     BdWebServer.php        Consultas a las tablas acceso y error de Lantano (PDO pgsql)
     Excel.php              Genera un XLSX y lo devuelve como descarga
 templates/<servicio>/      Vistas; base.html.twig (con menú) y base_sin_menu.html.twig (ventanas emergentes)
@@ -247,6 +248,7 @@ y Kiai tienen su propio formato) o, si no trae, del código HTTP.
 |---|---|
 | Tántalo | Ninguna. |
 | Nobelio | `Authorization: Api-Key` con `NOBELIO_TOKEN`. |
+| Torio | `Authorization: Api-Key` con `TORIO_TOKEN`. Solo lectura (`/integracion/`); la llave vence a los 365 días. |
 | Kiai (`Softgic`) | Básica con `KIAI_TOKEN` (`usuario:clave`). Un cuerpo con `ExceptionType` es error aunque el status sea 200. |
 
 ### Avisos al usuario
@@ -289,6 +291,8 @@ error claro que nombra la variable.
 | `BASE_TANTALO` | `Utilidades/Tantalo.php` | URL base de la API de Tántalo. |
 | `BASE_NOBELIO` | `Utilidades/Nobelio.php` | URL base de la API de Nobelio. |
 | `NOBELIO_TOKEN` | `Utilidades/Nobelio.php` | API Key de Nobelio, `<prefijo>.<secreto>`. |
+| `BASE_TORIO` | `Utilidades/Torio.php` | URL base de la API de Torio. |
+| `TORIO_TOKEN` | `Utilidades/Torio.php` | Llave de API de Torio, `<prefijo>.<secreto>`. Se crea en torio con `manage.py crear_llave_api talio`. |
 | `KIAI_TOKEN` | `Utilidades/Softgic.php` | Autenticación básica de Kiai, formato `usuario:clave`. |
 | `DATABASE_BDLANTANO_URL` | `Utilidades/BdWebServer.php` | PostgreSQL de Lantano: `postgresql://usuario:clave@host:5432/base`. |
 
@@ -344,6 +348,7 @@ Cada recurso registrado en un router de DRF expone el juego REST completo:
 | `api/emisores/emisor/` | Emisores (OFE). |
 | `api/emisores/emisor/validar-nit/` | `GET ?nit=<NIT>` |
 | `api/emisores/software/` · `certificado/` · `resolucion/` | Recursos del emisor. |
+| `api/informes/consumo/` | `GET` · una fila por emisor (en cero si no consumió) con `documentos`, `nominas` y `eventos` de producción, sin paginar. Exige `?fecha_desde=` y `?fecha_hasta=` (inclusive); `?emisor=<id>` opcional. |
 | `api/emisores/webhook/` | Webhooks del emisor, CRUD completo. Filtra por `?emisor=<id>`. Campos: `emisor`, `nombre`, `url` (**solo HTTPS**), `estado_validado` y `estado_notificado` (de qué se avisa). El `emisor` no se puede cambiar. Nobelio aún no envía los avisos: solo los guarda. |
 | `api/emisores/software/{id}/crear-nomina-prueba/` | `POST` · siembra una nómina de prueba en borrador, con `{"consecutivo": <n>}` opcional (sin él toma el siguiente libre). **Solo sobre software de nómina.** El periodo lo continúa Nobelio. |
 | `api/emisores/software/{id}/crear-nota-ajuste-prueba/` | `POST` · clona la última nómina aceptada en notas de ajuste de prueba, en borrador. **Solo sobre software de nómina** y con el emisor en pruebas. |

@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+{% block title %}Consumos · Talio{% endblock %}
+{% block ruta %}Nobelio <span>/</span> <b>Consumos</b>{% endblock %}
+{% block acciones %}
+    <span class="stamp">{{ consumos|default([])|length }} emisor{{ consumos|default([])|length == 1 ? '' : 'es' }}</span>
+{% endblock %}
+{% block content %}
+    {{ form_start(form) }}
+    <div class="block">
+        <div class="filters">
+            {{ ui.campo('Desde', form.desde) }}
+            {{ ui.campo('Hasta', form.hasta) }}
+            {{ ui.campo('Id emisor', form.emisor) }}
+            {{ ui.campo('Mostrar', form.mostrar) }}
+            <div class="f-right">
+                {{ form_widget(form.btnFiltrar) }}
+                {{ form_widget(form.btnExcel, { 'attr': {'class': 'ghost'} }) }}
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Id</th>
+                    <th class="num">NIT</th>
+                    <th>Emisor</th>
+                    <th class="num">Documentos</th>
+                    <th class="num">Nóminas</th>
+                    <th class="num">Eventos</th>
+                    <th class="num">Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% if consumos %}
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td><b>Total</b></td>
+                        <td class="num"><b>{{ totales.documentos|number_format(0, ',', '.') }}</b></td>
+                        <td class="num"><b>{{ totales.nominas|number_format(0, ',', '.') }}</b></td>
+                        <td class="num"><b>{{ totales.eventos|number_format(0, ',', '.') }}</b></td>
+                        <td class="num"><b>{{ totales.total|number_format(0, ',', '.') }}</b></td>
+                    </tr>
+                {% endif %}
+                {% for consumo in consumos ?? [] %}
+                    <tr>
+                        <td class="id">
+                            <a href="{{ path('nobelio_emisor_detalle', { 'id': consumo.emisor }) }}">{{ consumo.emisor }}</a>
+                        </td>
+                        <td class="num">{{ consumo.numero_identificacion }}</td>
+                        <td>{{ consumo.razon_social }}</td>
+                        <td class="num">{{ consumo.documentos|number_format(0, ',', '.') }}</td>
+                        <td class="num">{{ consumo.nominas|number_format(0, ',', '.') }}</td>
+                        <td class="num">{{ consumo.eventos|number_format(0, ',', '.') }}</td>
+                        <td class="num">{{ consumo.total|number_format(0, ',', '.') }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7">{{ consumos is null ? 'No se pudo consultar el consumo.' : 'No hay consumos que mostrar.' }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="hint">Solo producción: documentos y nóminas aceptados por la DIAN y eventos RADIAN registrados. Cada evento cuenta por separado, también el acuse automático.</p>
+    </div>
+    {{ form_end(form) }}
+{% endblock %}

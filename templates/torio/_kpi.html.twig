@@ -1,0 +1,17 @@
+{# Tarjeta del monitor de Torio: un conteo que enlaza a su listado. `valor` null
+   es que Torio no respondió; `alerta` es la clase cuando hay algo (crit, warn). #}
+{% macro tarjeta(etiqueta, valor, enlace, alerta, textoAlerta, textoOk, icono) %}
+    {% set clase = valor is null ? 'idle' : (valor > 0 ? alerta : 'ok') %}
+    {% set etiquetaHtml = valor is null ? 'div' : 'a' %}
+    <{{ etiquetaHtml }} class="kpi kpi--{{ clase }}"{% if valor is not null %} href="{{ enlace }}"{% endif %}>
+        <span class="kpi-head">
+            <span class="kpi-l">{{ etiqueta }}</span>
+            <svg class="kpi-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icono }}"/></svg>
+        </span>
+        <span class="kpi-v">{{ valor is null ? '—' : valor|number_format(0, ',', '.') }}</span>
+        <span class="kpi-f">
+            <span class="tag {{ clase }}"><span class="dot"></span>{{ valor is null ? 'Sin respuesta de Torio' : (valor > 0 ? textoAlerta : textoOk) }}</span>
+            {% if valor is not null %}<span class="kpi-ir" aria-hidden="true">→</span>{% endif %}
+        </span>
+    </{{ etiquetaHtml }}>
+{% endmacro %}

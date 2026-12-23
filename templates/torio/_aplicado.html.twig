@@ -1,0 +1,7 @@
+{# Aprobado y sin movimiento es plata que entró y no se aplicó a ninguna
+   suscripción: es lo que hay que revisar. En los demás estados no hay nada
+   que aplicar. #}
+{% import '_macros.html.twig' as ui %}
+{%- if evento.movimiento_id or evento.estado == 'APPROVED' -%}
+    {{ ui.estadoCritico(evento.movimiento_id, 'Sí', 'Sin aplicar') }}
+{%- endif -%}

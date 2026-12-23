@@ -43,6 +43,7 @@
                     <a class="{{ ruta == 'nobelio_nomina_lista' ? 'on' }}" href="{{ path('nobelio_nomina_lista') }}">Nómina</a>
                     <a class="{{ ruta == 'nobelio_correo_lista' ? 'on' }}" href="{{ path('nobelio_correo_lista') }}">Correo</a>
                     <a class="{{ ruta starts with 'nobelio_recepcion_' ? 'on' }}" href="{{ path('nobelio_recepcion_lista') }}">Recepción</a>
+                    <a class="{{ ruta == 'nobelio_consumo' ? 'on' }}" href="{{ path('nobelio_consumo') }}">Consumos</a>
                 </div>
             </details>
 
@@ -50,6 +51,17 @@
                 <summary>Tántalo</summary>
                 <div class="nav-sub">
                     <a class="{{ ruta == 'tantalo_monitor' ? 'on' }}" href="{{ path('tantalo_monitor') }}">Monitor</a>
+                </div>
+            </details>
+
+            <details class="nav-group" {{ ruta starts with 'torio_' ? 'open' }}>
+                <summary>Torio</summary>
+                <div class="nav-sub">
+                    <a class="{{ ruta == 'torio_monitor' ? 'on' }}" href="{{ path('torio_monitor') }}">Monitor</a>
+                    <a class="{{ ruta starts with 'torio_cliente_' ? 'on' }}" href="{{ path('torio_cliente_lista') }}">Cliente</a>
+                    <a class="{{ ruta == 'torio_suscripcion_lista' ? 'on' }}" href="{{ path('torio_suscripcion_lista') }}">Suscripción</a>
+                    <a class="{{ ruta == 'torio_movimiento_lista' ? 'on' }}" href="{{ path('torio_movimiento_lista') }}">Movimiento</a>
+                    <a class="{{ ruta == 'torio_evento_pago_lista' ? 'on' }}" href="{{ path('torio_evento_pago_lista') }}">Evento pago</a>
                 </div>
             </details>
         </div>

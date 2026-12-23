@@ -2,6 +2,7 @@
 
 namespace App\Utilidades;
 
+use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
@@ -35,7 +36,7 @@ class Excel
 
         $writer->addRow(Row::fromValues($encabezados, $estiloEncabezado));
         foreach ($filas as $fila) {
-            $writer->addRow(Row::fromValues($fila, $estiloDetalle));
+            $writer->addRow(new Row(array_map($this->celda(...), $fila), $estiloDetalle));
         }
         $writer->close();
 
@@ -45,5 +46,14 @@ class Excel
         $respuesta->deleteFileAfterSend();
 
         return $respuesta;
+    }
+
+    /**
+     * El texto va siempre como texto: OpenSpout convierte en formula lo que
+     * empieza por "=", y aqui salen datos que digitan terceros.
+     */
+    private function celda(mixed $valor): Cell
+    {
+        return is_string($valor) && $valor !== '' ? new Cell\StringCell($valor, null) : Cell::fromValue($valor);
     }
 }

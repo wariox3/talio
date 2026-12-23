@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+{% block title %}Suscripciones · Talio{% endblock %}
+{% block ruta %}Torio <span>/</span> <b>Suscripciones</b>{% endblock %}
+{% block acciones %}
+    <span class="stamp">{{ total }} suscripci{{ total == 1 ? 'ón' : 'ones' }}</span>
+{% endblock %}
+{% block content %}
+    {{ form_start(form) }}
+    <div class="block">
+        <div class="filters">
+            {{ ui.campo('Id cliente', form.cliente_id) }}
+            {{ ui.campo('Vigencia', form.vigente) }}
+            {{ ui.campo('Vence hasta', form.vence_hasta) }}
+            {{ include('torio/_paginacion.html.twig') }}
+        </div>
+        <div class="table-scroll">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Cliente</th>
+                    <th>Usuario</th>
+                    <th>Plan</th>
+                    <th>Frecuencia</th>
+                    <th class="num">Precio</th>
+                    <th>Inicio</th>
+                    <th>Vence</th>
+                    <th>Vigencia</th>
+                    <th>Actual</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for suscripcion in registros %}
+                    <tr>
+                        <td class="id">{{ suscripcion.id }}</td>
+                        <td>{{ suscripcion.cliente_nombre }}</td>
+                        <td>{{ suscripcion.usuario_email }}</td>
+                        <td>{{ suscripcion.suscripcion_tipo_nombre }}</td>
+                        <td>{{ include('torio/_frecuencia.html.twig', { 'frecuencia': suscripcion.frecuencia }) }}</td>
+                        <td class="num">{{ suscripcion.precio|number_format(0, ',', '.') }}</td>
+                        <td class="fecha">{{ suscripcion.fecha_inicio }}</td>
+                        <td class="fecha">{{ suscripcion.fecha_fin }}</td>
+                        <td>{{ ui.estado(suscripcion.vigente, 'Vigente', 'Vencida') }}</td>
+                        {# La que rige el contenedor: un cliente puede tener anteriores. #}
+                        <td>{{ ui.estado(suscripcion.actual) }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="10">No hay suscripciones que mostrar.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{ form_end(form) }}
+{% endblock %}
