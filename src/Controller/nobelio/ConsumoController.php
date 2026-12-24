@@ -18,15 +18,18 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 class ConsumoController extends AbstractController
 {
+    use FiltroCuentaTrait;
+
     #[Route('/nobelio/consumo', name: 'nobelio_consumo')]
     public function consumo(Request $request, Nobelio $nobelio, Excel $excel): Response
     {
         // Al entrar, lo que va del mes.
         $hoy = new \DateTimeImmutable('now', new \DateTimeZone('America/Bogota'));
-        $form = $this->createFormBuilder(['desde' => $hoy->format('Y-m-01'), 'hasta' => $hoy->format('Y-m-d')])
+        $constructor = $this->createFormBuilder(['desde' => $hoy->format('Y-m-01'), 'hasta' => $hoy->format('Y-m-d')])
             ->add('desde', DateType::class, ['widget' => 'single_text', 'input' => 'string'])
             ->add('hasta', DateType::class, ['widget' => 'single_text', 'input' => 'string'])
-            ->add('emisor', TextType::class, ['required' => false, 'attr' => ['inputmode' => 'numeric']])
+            ->add('emisor', TextType::class, ['required' => false, 'attr' => ['inputmode' => 'numeric']]);
+        $form = $this->agregarFiltroCuenta($constructor, $nobelio)
             ->add('mostrar', ChoiceType::class, ['choices' => ['Todos' => 'todos', 'Solo con consumo' => 'consumo']])
             ->add('btnFiltrar', SubmitType::class, ['label' => 'Filtrar'])
             ->add('btnExcel', SubmitType::class, ['label' => 'Excel'])
@@ -42,7 +45,13 @@ class ConsumoController extends AbstractController
         } elseif ($desde === '' || $hasta === '') {
             $this->addFlash('danger', 'Indique las dos fechas del periodo.');
         } else {
-            $consumos = $this->consultar($nobelio, $desde, $hasta, trim((string) $form->get('emisor')->getData()));
+            $consumos = $this->consultar(
+                $nobelio,
+                $desde,
+                $hasta,
+                trim((string) $form->get('emisor')->getData()),
+                $form->get('cuenta')->getData(),
+            );
         }
 
         // El servicio no filtra por esto: se quitan aqui los que van en cero.
@@ -85,12 +94,15 @@ class ConsumoController extends AbstractController
     }
 
     /** Una fila por emisor, o null si algo fallo (el aviso ya queda puesto). */
-    private function consultar(Nobelio $nobelio, string $desde, string $hasta, string $emisor): ?array
+    private function consultar(Nobelio $nobelio, string $desde, string $hasta, string $emisor, ?int $cuenta): ?array
     {
         $parametros = ['fecha_desde' => $desde, 'fecha_hasta' => $hasta];
         if ($emisor !== '') {
             // Tal cual: si no es un entero, Nobelio responde 400 explicandolo.
             $parametros['emisor'] = $emisor;
+        }
+        if ($cuenta !== null) {
+            $parametros['cuenta'] = $cuenta;
         }
 
         $respuesta = $nobelio->consumoGet('api/informes/consumo/', $parametros);
@@ -100,8 +112,14 @@ class ConsumoController extends AbstractController
             return null;
         }
         if (!$respuesta['datos']) {
-            // Un emisor sin consumo sale en ceros: la lista vacia es que no existe.
-            $this->addFlash('danger', $emisor !== '' ? "Nobelio: no existe el emisor {$emisor}." : 'Nobelio: no hay emisores.');
+            // Un emisor sin consumo sale en ceros: la lista vacia es que no
+            // existe o que no es de la cuenta.
+            $this->addFlash('danger', match (true) {
+                $emisor !== '' && $cuenta !== null => "Nobelio: el emisor {$emisor} no existe o no es de la cuenta.",
+                $emisor !== '' => "Nobelio: no existe el emisor {$emisor}.",
+                $cuenta !== null => 'Nobelio: la cuenta no tiene emisores.',
+                default => 'Nobelio: no hay emisores.',
+            });
         }
 
         return array_map(

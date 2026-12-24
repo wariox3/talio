@@ -17,6 +17,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class EmisorController extends AbstractController
 {
+    use FiltroCuentaTrait;
+
     // Los `tipo` que acepta POST api/emisores/software/ (SoftwareDianTipoEnum).
     private const TIPOS_SOFTWARE = [
         'Facturación electrónica' => 'facturacion',
@@ -40,8 +42,9 @@ class EmisorController extends AbstractController
     #[Route('/nobelio/emisor/lista', name: 'nobelio_emisor_lista')]
     public function lista(Request $request, Nobelio $nobelio): Response
     {
-        $form = $this->createFormBuilder()
-            ->add('search', TextType::class, ['required' => false])
+        $constructor = $this->createFormBuilder()
+            ->add('search', TextType::class, ['required' => false]);
+        $form = $this->agregarFiltroCuenta($constructor, $nobelio)
             ->add('btnFiltrar', SubmitType::class, ['label' => 'Filtrar'])
             ->add('btnAnterior', SubmitType::class, ['label' => 'Anterior'])
             ->add('btnSiguiente', SubmitType::class, ['label' => 'Siguiente'])
@@ -52,9 +55,15 @@ class EmisorController extends AbstractController
         // recalcularla despues de handleRequest sin pelearse con el form.
         $pagina = max(1, (int) $request->request->get('pagina', 1));
         $busqueda = '';
+        $cuenta = null;
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($form->isSubmitted() && !$form->isValid()) {
+            // Se lista sin filtros: hay que decirlo para que no pase por filtrado.
+            $this->addFlash('danger', 'Hay un filtro con un valor no válido: se muestran todos los emisores.');
+            $pagina = 1;
+        } elseif ($form->isSubmitted()) {
             $busqueda = trim((string) $form->get('search')->getData());
+            $cuenta = $form->get('cuenta')->getData();
             if ($form->get('btnFiltrar')->isClicked()) {
                 $pagina = 1;
             } elseif ($form->get('btnAnterior')->isClicked()) {
@@ -67,6 +76,9 @@ class EmisorController extends AbstractController
         $parametros = ['page' => $pagina];
         if ($busqueda !== '') {
             $parametros['search'] = $busqueda;
+        }
+        if ($cuenta !== null) {
+            $parametros['cuenta'] = $cuenta;
         }
 
         $emisores = [];

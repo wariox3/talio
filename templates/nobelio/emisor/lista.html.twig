@@ -11,6 +11,7 @@
     <div class="block">
         <div class="filters">
             {{ ui.campo('Razón social, NIT o nombre comercial', form.search) }}
+            {{ ui.campo('Cuenta', form.cuenta) }}
             <div class="f-right">
                 {{ form_widget(form.btnFiltrar) }}
                 {# Siempre renderizados: si se dejan sin renderizar, form_end()

@@ -162,20 +162,13 @@ class CuentaController extends AbstractController
             $webhooks = $listaWebhooks['datos'];
         }
 
-        // Los emisores que agrupa. Se pide con ?cuenta= pero el listado de
-        // Nobelio todavia no filtra por cuenta —ignora el parametro y los
-        // devuelve todos—, asi que se recorren las paginas y se filtra aqui
-        // por el `cuenta` que trae cada emisor. Cuando Nobelio filtre, este
-        // filtro sobra pero no estorba.
+        // Los emisores que agrupa.
         $emisores = [];
         $listaEmisores = $nobelio->consumoGetTodos('api/emisores/emisor/', ['cuenta' => $id], 30);
         if ($listaEmisores['error']) {
             $this->addFlash('danger', "Nobelio: {$listaEmisores['mensaje']}");
         } else {
-            $emisores = array_values(array_filter(
-                $listaEmisores['datos'],
-                fn ($emisor) => (int) ($emisor['cuenta'] ?? 0) === $id,
-            ));
+            $emisores = $listaEmisores['datos'];
         }
 
         return $this->render('nobelio/cuenta/detalle.html.twig', [
