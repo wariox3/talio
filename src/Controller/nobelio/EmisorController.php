@@ -101,6 +101,9 @@ class EmisorController extends AbstractController
         return $this->render('nobelio/emisor/lista.html.twig', [
             'form' => $form->createView(),
             'emisores' => $emisores,
+            // [id => nombre]: el emisor solo trae el id de su cuenta, y los
+            // nombres ya se consultaron para el filtro.
+            'cuentas' => array_flip($form->get('cuenta')->getConfig()->getOption('choices')),
             'total' => $total,
             'pagina' => $pagina,
             'hayAnterior' => $hayAnterior,
